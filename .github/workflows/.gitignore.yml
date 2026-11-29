@@ -1,0 +1,35 @@
+name: Update .gitignore
+run-name: ${{ github.workflow }} ${{ github.run_number }} (${{ github.run_id }})
+
+on:
+  schedule:
+    - cron: "0 0 1 * *"
+      timezone: "America/Toronto"
+  workflow_dispatch: # allows manual test runs
+
+permissions:
+  contents: write
+
+jobs:
+  update-gitignore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+
+      - name: Fetch Node.gitignore
+        run: wget -nv -O .gitignore 'https://cdn.jsdelivr.net/gh/github/gitignore/Node.gitignore'
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name 'affan2021shaikh[bot]'
+          git config user.email '194446422+affan2021shaikh@users.noreply.github.com'
+          git add .gitignore
+          if git diff --cached --quiet; then
+            echo '.gitignore is already up to date; nothing to commit.'
+          else
+            git commit -m 'chore: update .gitignore from github/gitignore Node template'
+            git push
+          fi
